@@ -242,6 +242,16 @@ const htmlOutputConfig = is_release => ({
         api_core_url: `https://${brandConfig.api_core.production}`,
         api_url: `https://${brandConfig.api.production}`,
         auth_url: brandConfig.auth.production,
+        // Sites allowed to show this app inside a frame (e.g. the bot's DTrader tab): brand.config.json
+        // embed.allowed_parent_origins plus the comma-separated EMBED_ALLOWED_ORIGINS build variable.
+        embed_allowed_origins: JSON.stringify(
+            [
+                ...(brandConfig.embed?.allowed_parent_origins ?? []),
+                ...(process.env.EMBED_ALLOWED_ORIGINS ?? '').split(','),
+            ]
+                .map(origin => origin.trim().replace(/\/+$/, ''))
+                .filter(origin => /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(origin))
+        ),
     },
     // [/AI]
     meta: is_release
