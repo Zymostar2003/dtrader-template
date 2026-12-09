@@ -79,12 +79,28 @@
             }
         </style>
         <script type="text/javascript">
-            if (self === top) {
-                var antiClickjack = document.getElementById('antiClickjack');
-                antiClickjack.parentNode.removeChild(antiClickjack);
-            } else {
-                top.location = self.location;
-            }
+            (function () {
+                // Framed only by the sites listed in brand.config.json embed.allowed_parent_origins (or the
+                // EMBED_ALLOWED_ORIGINS build variable); any other framing site gets the page moved to the top.
+                var allowed = <%= htmlWebpackPlugin.options.templateParameters.embed_allowed_origins %>;
+                var parentOrigin = '';
+                try {
+                    parentOrigin =
+                        (location.ancestorOrigins && location.ancestorOrigins.length
+                            ? location.ancestorOrigins[location.ancestorOrigins.length - 1]
+                            : '') || (document.referrer ? new URL(document.referrer).origin : '');
+                } catch (e) {
+                    parentOrigin = '';
+                }
+                var isAllowedFrame = self !== top && parentOrigin && allowed.indexOf(parentOrigin) !== -1;
+                if (self === top || isAllowedFrame) {
+                    var antiClickjack = document.getElementById('antiClickjack');
+                    antiClickjack.parentNode.removeChild(antiClickjack);
+                    if (isAllowedFrame) document.documentElement.classList.add('is-embedded');
+                } else {
+                    top.location = self.location;
+                }
+            })();
         </script>
         <!-- End Anti-Clickjack -->
 
