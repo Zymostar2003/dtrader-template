@@ -68,6 +68,6 @@
         "language_switcher": false
     },
     "embed": {
-        "allowed_parent_origins": []
+        "allowed_parent_origins": ["https://bot-five-drab.vercel.app", "https://*-zymostar2003s-projects.vercel.app"]
     }
 }

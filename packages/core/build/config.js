@@ -250,7 +250,9 @@ const htmlOutputConfig = is_release => ({
                 ...(process.env.EMBED_ALLOWED_ORIGINS ?? '').split(','),
             ]
                 .map(origin => origin.trim().replace(/\/+$/, ''))
-                .filter(origin => /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(origin))
+                // "https://*-team.vercel.app" allows every address ending in "-team.vercel.app"; "*" stands for
+                // letters, digits and dashes only, never a dot.
+                .filter(origin => /^https:\/\/(\*-)?[a-z0-9.-]+(:\d+)?$/i.test(origin))
         ),
     },
     // [/AI]
