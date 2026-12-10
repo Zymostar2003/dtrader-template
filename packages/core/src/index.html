@@ -92,7 +92,24 @@
                 } catch (e) {
                     parentOrigin = '';
                 }
-                var isAllowedFrame = self !== top && parentOrigin && allowed.indexOf(parentOrigin) !== -1;
+                var isAllowedOrigin = function (origin) {
+                    for (var i = 0; i < allowed.length; i++) {
+                        var entry = allowed[i];
+                        if (entry === origin) return true;
+                        if (entry.indexOf('https://*-') === 0) {
+                            var suffix = entry.slice('https://*'.length);
+                            var prefix = origin.slice(0, origin.length - suffix.length);
+                            if (
+                                origin.length > suffix.length &&
+                                origin.slice(-suffix.length) === suffix &&
+                                /^https:\/\/[a-z0-9-]+$/i.test(prefix)
+                            )
+                                return true;
+                        }
+                    }
+                    return false;
+                };
+                var isAllowedFrame = self !== top && parentOrigin && isAllowedOrigin(parentOrigin);
                 if (self === top || isAllowedFrame) {
                     var antiClickjack = document.getElementById('antiClickjack');
                     antiClickjack.parentNode.removeChild(antiClickjack);
