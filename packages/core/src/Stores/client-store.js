@@ -313,6 +313,12 @@ export default class ClientStore extends BaseStore {
         // Remove any legacy token parameters from URL
         this.removeTokenFromUrl();
 
+        // A dropped account socket reconnects on a fresh one-time address (OTP URLs work only once).
+        BinarySocket.setWSUrlRefresher(() => {
+            const account_id = this.loginid || sessionStorage.getItem('active_loginid');
+            return account_id && getStoredToken() ? fetchOTP(account_id) : Promise.resolve(null);
+        });
+
         // Framed inside an allowed site: wait for its session (core/src/index.html) before checking for a token.
         if (window.__dtraderEmbedSession) await window.__dtraderEmbedSession;
 

@@ -18,8 +18,10 @@ const NetworkMonitorBase = (() => {
     };
 
     let setNetworkStatus;
+    let socket_general = {};
 
     const init = (socket_general_functions, fncUpdateUI, client_store) => {
+        socket_general = socket_general_functions || {};
         let last_status, last_is_online;
         setNetworkStatus = status => {
             const is_online = isOnline();
@@ -39,6 +41,14 @@ const NetworkMonitorBase = (() => {
                 BinarySocket.close();
                 setNetworkStatus('offline');
             });
+            // Phones often never say they went offline; reconnect as soon as the page is looked at again.
+            const reconnectIfClosed = () => {
+                if (document.visibilityState === 'visible' && BinarySocket.hasReadyState(2, 3)) {
+                    reconnectAfter({ timeout: 300 });
+                }
+            };
+            document.addEventListener('visibilitychange', reconnectIfClosed);
+            window.addEventListener('focus', reconnectIfClosed);
         } else {
             // default to always online and fallback to WS checks
             navigator.onLine = true;
@@ -61,24 +71,36 @@ const NetworkMonitorBase = (() => {
 
     const isOnline = () => navigator.onLine;
 
-    // reconnect after timout,
-    // if the network status is online
-    // and the connection is closed or closing.
+    // Reconnects after `timeout` if the network status is online and the connection is closed or closing. An
+    // account's socket needs a fresh one-time address first; while that can't be fetched (no internet) it tries
+    // again with a growing gap, and after a few misses shows the "Connection lost" screen, which reloads the page
+    // once the internet is back.
+    const MAX_RETRY_MS = 15000;
+    const MISSES_BEFORE_ERROR = 3;
     let reconnect_timeout = null;
+    let missed_reopens = 0;
     function reconnectAfter({ timeout }) {
         clearTimeout(reconnect_timeout);
         reconnect_timeout = setTimeout(() => {
             reconnect_timeout = null;
-            if (isOnline() && BinarySocket.hasReadyState(2, 3)) {
-                BinarySocket.openNewConnection();
-            } else {
+            if (!(isOnline() && BinarySocket.hasReadyState(2, 3))) {
                 BinarySocket.send({ time: 1 }); // get stable status sooner
+                return;
             }
+            BinarySocket.reopenConnection().then(is_opening => {
+                if (is_opening) return;
+                missed_reopens++;
+                if (missed_reopens === MISSES_BEFORE_ERROR) socket_general.onConnectionError?.();
+                reconnectAfter({ timeout: Math.min(5000 * missed_reopens, MAX_RETRY_MS) });
+            });
         }, timeout);
     }
     const events = {
         init: () => setNetworkStatus(isOnline() ? 'blinking' : 'offline'),
-        open: () => setNetworkStatus(isOnline() ? 'online' : 'offline'),
+        open: () => {
+            missed_reopens = 0;
+            setNetworkStatus(isOnline() ? 'online' : 'offline');
+        },
         send: () => {},
         message: () => setNetworkStatus('online'),
         close: () => {

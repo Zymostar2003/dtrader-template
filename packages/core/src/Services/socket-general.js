@@ -4,6 +4,7 @@ import { localize } from '@deriv-com/translations';
 import { clearTokens, generateOAuthURL } from './oauth';
 import WS from './ws-methods';
 
+import ConnectionRecovery from '_common/base/connection_recovery';
 import ServerTime from '_common/base/server_time';
 import BinarySocket from '_common/base/socket_base';
 
@@ -14,21 +15,35 @@ const BinarySocketGeneral = (() => {
     // Removed session management variables - not needed for trading app
 
     let responseTimeoutErrorTimer = null;
+    let has_connection_error = false;
 
     const onDisconnect = () => {
         clearTimeout(responseTimeoutErrorTimer);
         common_store.setIsSocketOpened(false);
     };
 
+    // The connection keeps failing (usually no internet). The page reloads by itself once it is back.
     const onConnectionError = () => {
         localStorage.removeItem('active_loginid');
+        has_connection_error = true;
 
         common_store.setError(true, {
-            message: localize('Connection failed. Please refresh this page to continue.'),
+            message: localize('Connection lost. This page reconnects by itself once your internet is back.'),
         });
+        ConnectionRecovery.reloadWhenBackOnline();
     };
 
     const onOpen = is_ready => {
+        if (has_connection_error) {
+            // Connected again after "Connection lost": start the page over so every part reconnects. If it was
+            // just reloaded, the connection is back anyway, so take the error screen away instead.
+            if (ConnectionRecovery.reloadPage()) return;
+            has_connection_error = false;
+            ConnectionRecovery.stopWaiting();
+            common_store.setError(false, null);
+        }
+        ConnectionRecovery.markConnected();
+
         responseTimeoutErrorTimer = setTimeout(() => {
             const expectedResponseTypes = WS?.get?.()?.expect_response_types || {};
             const pendingResponseTypes = Object.keys(expectedResponseTypes).filter(
