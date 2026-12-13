@@ -35,12 +35,31 @@ const storePKCEVerifier = (verifier: string): void => {
 // Public API
 // ---------------------------------------------------------------------------
 
+type TEmbedWindow = Window & { __dtraderEmbed?: { parentOrigin?: string } };
+
+/** The framing site's origin when DTrader is shown inside an allowed site (see core/src/index.html), else ''. */
+export const getEmbedParentOrigin = (): string =>
+    (typeof window !== 'undefined' && (window as TEmbedWindow).__dtraderEmbed?.parentOrigin) || '';
+
+/**
+ * Framed inside an allowed site, which owns the login: hands it Log in / Log out and returns true.
+ * Otherwise returns false and DTrader does it itself.
+ */
+export const notifyEmbedParent = (type: 'dtrader:login' | 'dtrader:logout'): boolean => {
+    const origin = getEmbedParentOrigin();
+    if (!origin || window.parent === window) return false;
+    window.parent.postMessage({ type }, origin);
+    return true;
+};
+
 /**
  * Redirects to the OAuth2 authorize endpoint using PKCE.
  * Uses window.location.replace() so the authorize URL does not appear
  * in browser history (prevents back-button returning to a broken state).
  */
 export const redirectToLogin = async (_language?: string): Promise<void> => {
+    // Inside the framing site: its own login, never Deriv's page inside the frame.
+    if (notifyEmbedParent('dtrader:login')) return;
     const verifier = generateCodeVerifier();
     const challenge = await generateCodeChallenge(verifier);
     storePKCEVerifier(verifier);

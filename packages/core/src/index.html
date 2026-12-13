@@ -113,7 +113,48 @@
                 if (self === top || isAllowedFrame) {
                     var antiClickjack = document.getElementById('antiClickjack');
                     antiClickjack.parentNode.removeChild(antiClickjack);
-                    if (isAllowedFrame) document.documentElement.classList.add('is-embedded');
+                    if (isAllowedFrame) {
+                        document.documentElement.classList.add('is-embedded');
+                        // One login with the framing site: ask it for its session before the app starts (the client
+                        // store waits for window.__dtraderEmbedSession, at most 3 s). The answer is taken only from
+                        // the parent at its checked origin; Log in and Log out go back to it (@deriv/shared login).
+                        window.__dtraderEmbed = { parentOrigin: parentOrigin };
+                        window.__dtraderEmbedSession = new Promise(function (resolve) {
+                            var done = false;
+                            var finish = function () {
+                                if (done) return;
+                                done = true;
+                                window.removeEventListener('message', onMessage);
+                                resolve();
+                            };
+                            var onMessage = function (event) {
+                                if (event.source !== window.parent || event.origin !== parentOrigin) return;
+                                var data = event.data || {};
+                                if (data.type !== 'dtrader:session') return;
+                                try {
+                                    if (typeof data.token === 'string' && data.token) {
+                                        sessionStorage.setItem(
+                                            'auth_info',
+                                            JSON.stringify({
+                                                access_token: data.token,
+                                                expires_at: typeof data.expires_at === 'number' ? data.expires_at : null,
+                                            })
+                                        );
+                                        if (typeof data.account_id === 'string' && data.account_id)
+                                            sessionStorage.setItem('active_loginid', data.account_id);
+                                    } else {
+                                        sessionStorage.removeItem('auth_info');
+                                    }
+                                } catch (e) {
+                                    // Storage blocked: DTrader starts logged out.
+                                }
+                                finish();
+                            };
+                            window.addEventListener('message', onMessage);
+                            window.parent.postMessage({ type: 'dtrader:ready' }, parentOrigin);
+                            setTimeout(finish, 3000);
+                        });
+                    }
                 } else {
                     top.location = self.location;
                 }
