@@ -11,6 +11,7 @@ import { Loader } from '@deriv-com/ui';
 import AccountHeader from 'AppV2/Components/AccountHeader';
 import AccumulatorStats from 'AppV2/Components/AccumulatorStats';
 import ClosedMarketMessage from 'AppV2/Components/ClosedMarketMessage';
+import DigitCircles from 'AppV2/Components/DigitCircles';
 import Guide from 'AppV2/Components/Guide';
 import OnboardingGuide, {
     OnboardingGuideDesktop,
@@ -25,6 +26,7 @@ import TradeParamsFooter from 'AppV2/Components/TradeParamsFooter';
 import useContractsFor from 'AppV2/Hooks/useContractsFor';
 import useDefaultSymbol from 'AppV2/Hooks/useDefaultSymbol';
 import useTabletLandscape from 'AppV2/Hooks/useTabletLandscape';
+import { isDigitTradeType } from 'AppV2/Utils/digits';
 import { getDisplayedContractTypes } from 'AppV2/Utils/trade-types-utils';
 import { useTraderStore } from 'Stores/useTraderStores';
 
@@ -148,6 +150,7 @@ const TradeDesktop = observer(() => {
                                 ref={chart_ref}
                             >
                                 <TradeChart />
+                                {isDigitTradeType(contract_type) && <DigitCircles />}
                             </section>
                             {is_accumulator && <AccumulatorStats />}
                         </div>
