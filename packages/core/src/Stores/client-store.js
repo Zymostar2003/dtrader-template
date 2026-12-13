@@ -8,6 +8,7 @@ import {
     getTrustedDomainName,
     isCryptocurrency,
     LocalStore,
+    notifyEmbedBalance,
     notifyEmbedParent,
     removeCookies,
     routes,
@@ -486,6 +487,8 @@ export default class ClientStore extends BaseStore {
 
             // Update localStorage
             localStorage.setItem(storage_key, JSON.stringify(this.current_account));
+            // Inside the bot's DTrader tab, its header shows this balance.
+            notifyEmbedBalance(obj_balance.loginid, Number(obj_balance.balance));
         }
     }
 

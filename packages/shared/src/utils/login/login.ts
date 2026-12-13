@@ -41,6 +41,16 @@ type TEmbedWindow = Window & { __dtraderEmbed?: { parentOrigin?: string } };
 export const getEmbedParentOrigin = (): string =>
     (typeof window !== 'undefined' && (window as TEmbedWindow).__dtraderEmbed?.parentOrigin) || '';
 
+/** Framed inside an allowed site: passes it the account's new balance, which its own header shows. */
+export const notifyEmbedBalance = (account_id: string, balance: number): void => {
+    const origin = getEmbedParentOrigin();
+    if (!origin || window.parent === window || !account_id || !Number.isFinite(balance)) return;
+    window.parent.postMessage({ type: 'dtrader:balance', account_id, balance }, origin);
+};
+
+/** Shown inside an allowed site (e.g. the bot's DTrader tab): that site's own header shows the account. */
+export const isEmbedded = (): boolean => !!getEmbedParentOrigin();
+
 /**
  * Framed inside an allowed site, which owns the login: hands it Log in / Log out and returns true.
  * Otherwise returns false and DTrader does it itself.

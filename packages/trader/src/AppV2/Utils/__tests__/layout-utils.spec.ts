@@ -76,6 +76,25 @@ describe('getChartHeight', () => {
     beforeAll(() => (window.innerHeight = 740));
     afterAll(() => (window.innerHeight = original_height));
 
+    it('uses the header and bottom bar space when shown inside another site', () => {
+        const args = {
+            contract_type: TRADE_TYPES.MATCH_DIFF,
+            has_cancellation: false,
+            is_accumulator: false,
+            symbol: '1HZ100V',
+        };
+        (window as Window & { __dtraderEmbed?: { parentOrigin: string } }).__dtraderEmbed = {
+            parentOrigin: 'https://www.profits.co.ke',
+        };
+        try {
+            // 296 + HEADER (56) + BOTTOM_NAV (56)
+            expect(getChartHeight(args)).toBe(408);
+        } finally {
+            delete (window as Window & { __dtraderEmbed?: unknown }).__dtraderEmbed;
+        }
+        expect(getChartHeight(args)).toBe(296);
+    });
+
     it('should return correct chart height', () => {
         const common_args = {
             contract_type: TRADE_TYPES.MATCH_DIFF,

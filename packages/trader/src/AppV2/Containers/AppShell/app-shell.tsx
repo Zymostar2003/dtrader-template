@@ -2,7 +2,7 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { observer } from 'mobx-react-lite';
 
-import { routes } from '@deriv/shared';
+import { isEmbedded, routes } from '@deriv/shared';
 import { useStore } from '@deriv/stores';
 import { useDevice } from '@deriv-com/ui';
 
@@ -26,7 +26,7 @@ const AppShell = observer(() => {
 
     return (
         <div className='app-shell'>
-            {!isMobile && <Sidebar />}
+            {!isMobile && !isEmbedded() && <Sidebar />}
             <div className='app-shell__main-content'>
                 <Router />
             </div>
