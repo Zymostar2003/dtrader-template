@@ -9,6 +9,7 @@ import { useStore } from '@deriv/stores';
 
 import AccumulatorStats from 'AppV2/Components/AccumulatorStats';
 import CurrentSpot from 'AppV2/Components/CurrentSpot';
+import DigitCircles from 'AppV2/Components/DigitCircles';
 import Guide from 'AppV2/Components/Guide';
 import MarketSelector from 'AppV2/Components/MarketSelector';
 import OnboardingGuide from 'AppV2/Components/OnboardingGuide/GuideForPages';
@@ -139,6 +140,7 @@ const Trade = observer(() => {
                                 ref={chart_ref}
                             >
                                 <TradeChart />
+                                {isDigitTradeType(contract_type) && <DigitCircles />}
                             </section>
                         </div>
                         {is_accumulator && <AccumulatorStats />}

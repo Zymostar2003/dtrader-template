@@ -1,0 +1,182 @@
+// Digit circles: a dark slate face in dark mode, a soft grey one in light mode; green marks the most
+// frequent digit, red the least, amber the rest; Deriv red points at the latest digit.
+.digit-circles {
+    --dc-bg: #ffffff;
+    --dc-face: #f2f3f4;
+    --dc-face-current: #ffffff;
+    --dc-text: #333333;
+    --dc-subtle: #6e6e6e;
+    --dc-track: rgba(0, 0, 0, 0.08);
+    --dc-arc: #ff9c13;
+    --dc-max: #00a86b;
+    --dc-min: #e6190e;
+    --dc-pointer: #ff444f;
+    --dc-selected: #2a3052;
+
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.2rem;
+    padding: 1.6rem 1.2rem;
+    background: var(--dc-bg);
+    overflow-y: auto;
+
+    body.theme--dark & {
+        --dc-bg: #0e0e0e;
+        --dc-face: #1e2733;
+        --dc-face-current: #27323f;
+        --dc-text: #ffffff;
+        --dc-subtle: #a7b0bd;
+        --dc-track: rgba(255, 255, 255, 0.1);
+        --dc-arc: #ffad3a;
+        --dc-max: #00c390;
+        --dc-min: #ff444f;
+        --dc-pointer: #ff444f;
+        --dc-selected: #c2c2c2;
+    }
+
+    @include desktop-screen {
+        // Leaves the chart's own market selector (top left) in view.
+        top: 7.2rem;
+        padding: 2.4rem;
+    }
+
+    &__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.8rem;
+
+        @include desktop-screen {
+            max-width: 72rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+    }
+
+    &__title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--dc-text);
+    }
+
+    &__subtitle {
+        font-size: 1.2rem;
+        color: var(--dc-subtle);
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1.6rem 0.8rem;
+        justify-items: center;
+        padding-top: 0.8rem;
+
+        @include desktop-screen {
+            grid-template-columns: repeat(10, 1fr);
+            max-width: 72rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+    }
+
+    &__item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 6.4rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--dc-face);
+        transition:
+            transform 0.2s ease,
+            background-color 0.2s ease;
+
+        &--selected {
+            box-shadow: 0 0 0 0.2rem var(--dc-selected);
+        }
+
+        &--current {
+            background: var(--dc-face-current);
+            transform: scale(1.06);
+        }
+    }
+
+    &__ring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    &__track,
+    &__arc {
+        fill: none;
+        stroke-width: 3.5;
+    }
+
+    &__track {
+        stroke: var(--dc-track);
+    }
+
+    &__arc {
+        stroke: var(--dc-arc);
+        stroke-linecap: round;
+        transition: stroke-dasharray 0.3s ease;
+
+        .digit-circles__item--max & {
+            stroke: var(--dc-max);
+        }
+
+        .digit-circles__item--min & {
+            stroke: var(--dc-min);
+        }
+    }
+
+    &__digit {
+        position: relative;
+        font-size: 1.8rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--dc-text);
+    }
+
+    &__pct {
+        position: relative;
+        margin-top: 0.2rem;
+        font-size: 1rem;
+        line-height: 1;
+        color: var(--dc-subtle);
+
+        .digit-circles__item--max & {
+            color: var(--dc-max);
+        }
+
+        .digit-circles__item--min & {
+            color: var(--dc-min);
+        }
+    }
+
+    &__pointer {
+        position: absolute;
+        top: -1.1rem;
+        left: 50%;
+        display: none;
+        width: 0;
+        height: 0;
+        border-left: 0.6rem solid transparent;
+        border-right: 0.6rem solid transparent;
+        border-top: 0.8rem solid var(--dc-pointer);
+        transform: translateX(-50%);
+
+        .digit-circles__item--current & {
+            display: block;
+        }
+    }
+}

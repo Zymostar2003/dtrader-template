@@ -1,4 +1,5 @@
 {
+    "git": { "deploymentEnabled": { "claude/*": false } },
     "installCommand": "npm ci --strict-peer-deps",
     "buildCommand": "npm run generate:colors && npm run build:all",
     "outputDirectory": "packages/core/dist",

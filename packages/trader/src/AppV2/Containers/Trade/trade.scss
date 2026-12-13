@@ -118,6 +118,7 @@
         }
     }
     &__chart {
+        position: relative;
         direction: ltr;
         overflow: hidden;
         touch-action: none;
