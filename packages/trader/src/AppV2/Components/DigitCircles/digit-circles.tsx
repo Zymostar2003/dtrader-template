@@ -7,10 +7,8 @@ import { Localize } from '@deriv-com/translations';
 import { useTraderStore } from 'Stores/useTraderStores';
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-const RADIUS = 20;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-// A digit at 20% of the ticks fills its ring; the fair share (10%) fills half.
-const FULL_RING_PCT = 20;
+// The half ring under each digit: from 9 o'clock round the bottom to 3 o'clock.
+const HALF_RING = 'M 4 24 A 20 20 0 0 0 44 24';
 
 /** The last digit of a quote shown with pip_size decimals, or null without a tick. */
 export const lastDigitOf = (quote?: number | null, pip_size?: number | string | null) => {
@@ -29,7 +27,8 @@ export const digitPercentages = (digit_stats: number[] = []) => {
 };
 
 // Replaces the line chart for digit trade types (Matches/Differs, Over/Under, Even/Odd): how often each last
-// digit came up over the recent ticks, the most and least frequent marked, and a pointer on the latest digit.
+// digit came up over the recent ticks. Each digit has a half ring underneath, light grey, except the most
+// frequent digit's (green) and the least frequent's (red); a pointer marks the latest digit.
 const DigitCircles = observer(() => {
     const { contract_type, digit_stats, last_digit, tick_data } = useTraderStore();
     const percentages = digitPercentages(digit_stats);
@@ -61,7 +60,6 @@ const DigitCircles = observer(() => {
                     const is_max = !is_flat && pct === max;
                     const is_min = !is_flat && pct === min;
                     const is_current = digit === current;
-                    const arc = pct === null ? 0 : Math.min(pct / FULL_RING_PCT, 1) * CIRCUMFERENCE;
                     return (
                         <div
                             key={digit}
@@ -75,15 +73,7 @@ const DigitCircles = observer(() => {
                         >
                             <span className='digit-circles__pointer' aria-hidden />
                             <svg className='digit-circles__ring' viewBox='0 0 48 48' aria-hidden>
-                                <circle className='digit-circles__track' cx='24' cy='24' r={RADIUS} />
-                                <circle
-                                    className='digit-circles__arc'
-                                    cx='24'
-                                    cy='24'
-                                    r={RADIUS}
-                                    strokeDasharray={`${arc} ${CIRCUMFERENCE}`}
-                                    transform='rotate(-90 24 24)'
-                                />
+                                <path className='digit-circles__arc' d={HALF_RING} />
                             </svg>
                             <span className='digit-circles__digit'>{digit}</span>
                             <span className='digit-circles__pct'>{pct === null ? '–' : `${pct.toFixed(1)}%`}</span>

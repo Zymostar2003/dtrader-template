@@ -1,13 +1,12 @@
-// Digit circles: a dark slate face in dark mode, a soft grey one in light mode; green marks the most
-// frequent digit, red the least, amber the rest; Deriv red points at the latest digit.
+// Digit circles: a dark slate face in dark mode, a soft grey one in light mode; a half ring under each digit,
+// light grey, green for the most frequent digit and red for the least; Deriv red points at the latest digit.
 .digit-circles {
     --dc-bg: #ffffff;
     --dc-face: #f2f3f4;
     --dc-face-current: #ffffff;
     --dc-text: #333333;
     --dc-subtle: #6e6e6e;
-    --dc-track: rgba(0, 0, 0, 0.08);
-    --dc-arc: #ff9c13;
+    --dc-arc: #c7cbd1;
     --dc-max: #00a86b;
     --dc-min: #e6190e;
     --dc-pointer: #ff444f;
@@ -30,8 +29,7 @@
         --dc-face-current: #27323f;
         --dc-text: #ffffff;
         --dc-subtle: #a7b0bd;
-        --dc-track: rgba(255, 255, 255, 0.1);
-        --dc-arc: #ffad3a;
+        --dc-arc: #c2c7cf;
         --dc-max: #00c390;
         --dc-min: #ff444f;
         --dc-pointer: #ff444f;
@@ -115,20 +113,11 @@
         height: 100%;
     }
 
-    &__track,
     &__arc {
         fill: none;
-        stroke-width: 3.5;
-    }
-
-    &__track {
-        stroke: var(--dc-track);
-    }
-
-    &__arc {
         stroke: var(--dc-arc);
+        stroke-width: 3.5;
         stroke-linecap: round;
-        transition: stroke-dasharray 0.3s ease;
 
         .digit-circles__item--max & {
             stroke: var(--dc-max);
@@ -150,9 +139,10 @@
     &__pct {
         position: relative;
         margin-top: 0.2rem;
-        font-size: 1rem;
+        font-size: 1.1rem;
+        font-weight: 700;
         line-height: 1;
-        color: var(--dc-subtle);
+        color: var(--dc-text);
 
         .digit-circles__item--max & {
             color: var(--dc-max);
