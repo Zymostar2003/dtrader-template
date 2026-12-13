@@ -3,6 +3,7 @@ import React from 'react';
 import { useMobileBridge } from '@deriv/api';
 import { observer, useStore } from '@deriv/stores';
 import { ThemeProvider } from '@deriv-com/quill-ui';
+import { isEmbedded } from '@deriv/shared';
 import { getInitialLanguage, useTranslations } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 
@@ -22,6 +23,9 @@ const AppContent: React.FC<{ passthrough: any }> = observer(({ passthrough }) =>
     const { is_dark_mode_on } = store.ui;
 
     const { isMobile } = useDevice();
+    // Inside another site (the bot's DTrader tab): just the trading screen. That site's header shows the account
+    // and balance, so DTrader's own header and its Home/Trade/Positions/Menu bar are left out.
+    const show_chrome = isMobile && !isEmbedded();
 
     const { switchLanguage } = useTranslations();
     const { isBridgeAvailable, sendBridgeEvent } = useMobileBridge();
@@ -48,13 +52,13 @@ const AppContent: React.FC<{ passthrough: any }> = observer(({ passthrough }) =>
     return (
         <ThemeProvider theme={is_dark_mode_on ? 'dark' : 'light'}>
             <LandscapeBlocker />
-            {isMobile && <Header />}
+            {show_chrome && <Header />}
             <ErrorBoundary root_store={store}>
                 <AppContents>
                     <Routes {...({ passthrough } as any)} />
                 </AppContents>
             </ErrorBoundary>
-            {isMobile && <BottomNav />}
+            {show_chrome && <BottomNav />}
             <ErrorBoundary root_store={store}>
                 <AppModals />
             </ErrorBoundary>

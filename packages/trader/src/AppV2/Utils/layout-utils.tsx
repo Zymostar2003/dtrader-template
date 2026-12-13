@@ -1,3 +1,4 @@
+import { isEmbedded } from '@deriv/shared';
 import { TCommonStoreServicesError } from '@deriv/stores/types';
 
 import { isDigitTradeType } from 'AppV2/Utils/digits';
@@ -43,13 +44,10 @@ export const getChartHeight = ({
     is_accumulator: boolean;
     symbol: string;
 }) => {
+    // Embedded (the bot's DTrader tab) there is no header or bottom bar to leave room for.
+    const chrome = isEmbedded() ? 0 : HEIGHT.HEADER + HEIGHT.BOTTOM_NAV;
     let height =
-        window.innerHeight -
-        HEIGHT.HEADER -
-        HEIGHT.TRADE_TYPE -
-        HEIGHT.MARKET_SELECTOR -
-        HEIGHT.TRADE_PARAM_SHEET -
-        HEIGHT.BOTTOM_NAV;
+        window.innerHeight - chrome - HEIGHT.TRADE_TYPE - HEIGHT.MARKET_SELECTOR - HEIGHT.TRADE_PARAM_SHEET;
     const isVisible = (component_key: string) =>
         isTradeParamVisible({ component_key, symbol, has_cancellation, contract_type });
 

@@ -293,3 +293,16 @@
         opacity: 1;
     }
 }
+
+// Shown inside another site (index.html adds .is-embedded): no header and no bottom bar, so no room kept for them.
+html.is-embedded {
+    .app-contents {
+        margin-top: 0 !important;
+        margin-block-start: 0 !important;
+        height: 100% !important;
+    }
+    .trade-params__container,
+    .contract-details-footer--container {
+        bottom: 0;
+    }
+}

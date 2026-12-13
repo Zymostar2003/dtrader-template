@@ -115,6 +115,9 @@
                     antiClickjack.parentNode.removeChild(antiClickjack);
                     if (isAllowedFrame) {
                         document.documentElement.classList.add('is-embedded');
+                        // Embedded, DTrader is the trading screen only (no Menu or Positions pages to go to).
+                        if (!/^\/(contract\/|$)/.test(location.pathname))
+                            history.replaceState(null, '', '/' + location.search + location.hash);
                         // One login with the framing site: ask it for its session before the app starts (the client
                         // store waits for window.__dtraderEmbedSession, at most 3 s). The answer is taken only from
                         // the parent at its checked origin; Log in and Log out go back to it (@deriv/shared login).
