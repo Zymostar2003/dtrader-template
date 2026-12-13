@@ -8,6 +8,7 @@ import {
     getTrustedDomainName,
     isCryptocurrency,
     LocalStore,
+    notifyEmbedParent,
     removeCookies,
     routes,
     SessionStore,
@@ -311,6 +312,9 @@ export default class ClientStore extends BaseStore {
         // Remove any legacy token parameters from URL
         this.removeTokenFromUrl();
 
+        // Framed inside an allowed site: wait for its session (core/src/index.html) before checking for a token.
+        if (window.__dtraderEmbedSession) await window.__dtraderEmbedSession;
+
         let search = '';
         try {
             search = SessionStore?.get?.('signup_query_param') || window?.location?.search || '';
@@ -441,7 +445,8 @@ export default class ClientStore extends BaseStore {
 
         this.tab_visibility_handler = () => {
             if (document.visibilityState === 'visible' && !getStoredToken() && this.is_logged_in) {
-                // Token expired while tab was hidden — redirect to fresh OAuth login
+                // Token expired while tab was hidden — the framing site's login, or a fresh OAuth login
+                if (notifyEmbedParent('dtrader:login')) return;
                 generateOAuthURL().then(url => window.location.replace(url));
             }
         };
@@ -546,6 +551,8 @@ export default class ClientStore extends BaseStore {
 
     async logout() {
         const response = await requestRestLogout();
+        // Framed inside an allowed site: it shares this login, so it logs out too.
+        notifyEmbedParent('dtrader:logout');
 
         if (response?.logout === 1) {
             await this.cleanUp();
