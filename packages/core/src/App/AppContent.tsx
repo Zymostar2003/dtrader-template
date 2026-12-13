@@ -3,7 +3,7 @@ import React from 'react';
 import { useMobileBridge } from '@deriv/api';
 import { observer, useStore } from '@deriv/stores';
 import { ThemeProvider } from '@deriv-com/quill-ui';
-import { isEmbedded } from '@deriv/shared';
+import { isEmbedded, onEmbedTheme } from '@deriv/shared';
 import { getInitialLanguage, useTranslations } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 
@@ -37,6 +37,9 @@ const AppContent: React.FC<{ passthrough: any }> = observer(({ passthrough }) =>
         html?.setAttribute('lang', current_language.toLowerCase());
         html?.setAttribute('dir', current_language.toLowerCase() === 'ar' ? 'rtl' : 'ltr');
     }, [current_language, switchLanguage, html]);
+
+    // Inside another site (the bot's DTrader tab): its light/dark theme.
+    React.useEffect(() => onEmbedTheme(is_dark => store.ui.setDarkMode(is_dark)), [store.ui]);
 
     // Send trading:config event when language or theme changes
     React.useEffect(() => {
