@@ -36,6 +36,15 @@ const BinarySocketBase = (() => {
 
     const getWSUrl = () => configured_ws_url;
 
+    // A one-time socket address (OTP) works only once. client-store sets this so that a dropped account socket
+    // reconnects on a fresh address: the used one can never connect again.
+    let ws_url_refresher = null;
+    let reopening = null;
+
+    const setWSUrlRefresher = fn => {
+        ws_url_refresher = typeof fn === 'function' ? fn : null;
+    };
+
     const availability = {
         is_up: true,
         is_updating: false,
@@ -57,6 +66,36 @@ const BinarySocketBase = (() => {
 
     const close = () => {
         if (binary_socket) binary_socket.close();
+    };
+
+    // Reopens a closed connection, on a fresh one-time address for an account's socket. Resolves to false while that
+    // address can't be fetched (still offline), so the caller can try again later. One attempt at a time.
+    const reopenConnection = () => {
+        if (!reopening) {
+            reopening = (async () => {
+                if (!isClose()) return true;
+                const used_url = configured_ws_url;
+                if (used_url && ws_url_refresher) {
+                    let fresh_url;
+                    try {
+                        fresh_url = await ws_url_refresher();
+                    } catch (error) {
+                        return false;
+                    }
+                    // Switched account or logged out meanwhile: that path opens its own connection.
+                    if (configured_ws_url !== used_url) return true;
+                    if (!fresh_url) return false;
+                    // Not setWSUrl: this is a reconnection, so the account stays authorised and the reconnect
+                    // handlers re-subscribe once it opens.
+                    configured_ws_url = fresh_url;
+                }
+                if (isClose()) openNewConnection();
+                return true;
+            })().finally(() => {
+                reopening = null;
+            });
+        }
+        return reopening;
     };
 
     const closeAndOpenNewConnection = () => {
@@ -523,6 +562,8 @@ const BinarySocketBase = (() => {
         setWSUrl,
         getWSUrl,
         getPublicWSUrl,
+        setWSUrlRefresher,
+        reopenConnection,
     };
 })();
 
