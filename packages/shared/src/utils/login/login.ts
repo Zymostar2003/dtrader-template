@@ -35,7 +35,7 @@ const storePKCEVerifier = (verifier: string): void => {
 // Public API
 // ---------------------------------------------------------------------------
 
-type TEmbedWindow = Window & { __dtraderEmbed?: { parentOrigin?: string } };
+type TEmbedWindow = Window & { __dtraderEmbed?: { parentOrigin?: string; dark?: boolean } };
 
 /** The framing site's origin when DTrader is shown inside an allowed site (see core/src/index.html), else ''. */
 export const getEmbedParentOrigin = (): string =>
@@ -46,6 +46,24 @@ export const notifyEmbedBalance = (account_id: string, balance: number): void =>
     const origin = getEmbedParentOrigin();
     if (!origin || window.parent === window || !account_id || !Number.isFinite(balance)) return;
     window.parent.postMessage({ type: 'dtrader:balance', account_id, balance }, origin);
+};
+
+/**
+ * Framed inside an allowed site: follows its light/dark theme, the one it had when DTrader opened (sent with the
+ * session) and every change after ('dtrader:theme'). Returns a function that stops listening.
+ */
+export const onEmbedTheme = (apply: (is_dark: boolean) => void): (() => void) => {
+    const origin = getEmbedParentOrigin();
+    if (!origin) return () => undefined;
+    const initial = (window as TEmbedWindow).__dtraderEmbed?.dark;
+    if (typeof initial === 'boolean') apply(initial);
+    const onMessage = (event: MessageEvent) => {
+        if (event.source !== window.parent || event.origin !== origin) return;
+        const data = event.data ?? {};
+        if (data.type === 'dtrader:theme' && typeof data.dark === 'boolean') apply(data.dark);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
 };
 
 /** Shown inside an allowed site (e.g. the bot's DTrader tab): that site's own header shows the account. */

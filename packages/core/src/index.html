@@ -134,6 +134,8 @@
                                 if (event.source !== window.parent || event.origin !== parentOrigin) return;
                                 var data = event.data || {};
                                 if (data.type !== 'dtrader:session') return;
+                                // The site's theme, applied once the app starts (AppContent, onEmbedTheme).
+                                if (typeof data.dark === 'boolean') window.__dtraderEmbed.dark = data.dark;
                                 try {
                                     if (typeof data.token === 'string' && data.token) {
                                         sessionStorage.setItem(
