@@ -104,6 +104,7 @@ This is a white-label template. All branding is driven by **`brand.config.json`*
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `brand_domain`                      | Single production domain string (e.g. `"yourdomain.com"`). Used for environment detection and security checks. |
 | `brand_hostname.staging/production` | Platform hostname for each environment. Also used as the canonical URL and OAuth redirect URI base.            |
+| `brand_hostname.production_aliases` | Optional. Other hostnames the production deployment is also served from; `isProduction()` is true on them too. |
 | `platform.home_url`                 | URL the sidebar Home button navigates to.                                                                      |
 | `platform.help_centre_url`          | URL the sidebar Help button opens.                                                                             |
 | `signup_url.staging/production`     | Signup page URLs — used by the signup button when enabled.                                                     |
