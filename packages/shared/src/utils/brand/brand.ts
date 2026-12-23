@@ -14,16 +14,24 @@ export const getBrandLogo = () => {
     return config_data.brand_logo;
 };
 
+// [AI]
 /**
  * Runtime production check based on window.location.hostname.
- * Matches against the configured brand_hostname.production value.
+ * Matches against the configured brand_hostname.production value, or one of brand_hostname.production_aliases:
+ * other addresses the same production deployment is served from (e.g. one on the domain of a site that shows the
+ * platform in a frame). Everything that depends on this check (App ID, API, auth and WebSocket servers) then uses
+ * the production values there too.
  */
 export const isProduction = (): boolean => {
     if (typeof window === 'undefined') return false;
     const hostname = window.location.hostname;
-    const production_hostname = config_data.brand_hostname.production;
-    return hostname === production_hostname;
+    const { production, production_aliases = [] } = config_data.brand_hostname as {
+        production: string;
+        production_aliases?: string[];
+    };
+    return hostname === production || production_aliases.includes(hostname);
 };
+// [/AI]
 
 export const getBrandHostname = () => {
     const hostname = isProduction() ? config_data.brand_hostname.production : config_data.brand_hostname.staging;
