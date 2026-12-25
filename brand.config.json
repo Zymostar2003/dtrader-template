@@ -16,7 +16,7 @@
         "help_centre_url": "https://trade.deriv.com/help-centre"
     },
     "signup_url": {
-        "production": "https://home.deriv.com/dashboard/signup",
+        "production": "https://t.deriv.link?t=ZMA2XTB4N2ML",
         "staging": "https://staging-home.deriv.com/dashboard/signup"
     },
     "deposit_url": {

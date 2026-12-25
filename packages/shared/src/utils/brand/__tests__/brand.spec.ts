@@ -1,7 +1,7 @@
 // [AI]
 // eslint-disable-next-line import/no-relative-packages
 import config_data from '../../../../../../brand.config.json';
-import { getApiV4BaseUrl, getAppId, getAuthBaseUrl, isProduction } from '../brand';
+import { getApiV4BaseUrl, getAppId, getAuthBaseUrl, getSignupUrl, isProduction } from '../brand';
 
 describe('isProduction', () => {
     const original_window_location = { ...window.location };
@@ -49,6 +49,36 @@ describe('isProduction', () => {
             expect(isProduction()).toBe(false);
         });
         expect(getApiV4BaseUrl()).toBe(config_data.derivws.staging);
+    });
+});
+
+describe('getSignupUrl', () => {
+    const original_window_location = { ...window.location };
+    const setHostname = (hostname: string) =>
+        Object.defineProperty(window, 'location', {
+            value: { ...original_window_location, hostname },
+            configurable: true,
+            writable: true,
+        });
+
+    afterEach(() => {
+        Object.defineProperty(window, 'location', {
+            value: { ...original_window_location },
+            configurable: true,
+            writable: true,
+        });
+    });
+
+    it('sends every Sign up and Create free account on the live hosts to the affiliate link', () => {
+        [config_data.brand_hostname.production, ...config_data.brand_hostname.production_aliases].forEach(hostname => {
+            setHostname(hostname);
+            expect(getSignupUrl()).toBe('https://t.deriv.link?t=ZMA2XTB4N2ML');
+        });
+    });
+
+    it("keeps Deriv's staging sign-up on staging, which uses Deriv's staging servers", () => {
+        setHostname(config_data.brand_hostname.staging);
+        expect(getSignupUrl()).toBe(config_data.signup_url.staging);
     });
 });
 // [/AI]
